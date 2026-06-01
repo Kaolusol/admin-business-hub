@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K4OPL4YLIST - Live Analytics Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-main: #0a0a0f;
+            --bg-card: #12121e;
+            --bg-card-hover: #18182a;
+            --accent-cyan: #00f2fe;
+            --accent-pink: #f472b6;
+            --accent-yellow: #ffcc00;
+            --accent-orange: #d48c46;
+            --text-main: #ffffff;
+            --text-muted: #6e6e8a;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Prompt', sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-main); min-height: 100vh; padding: 30px 15px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        header { display: flex; flex-direction: column; gap: 10px; margin-bottom: 40px; border-bottom: 1px solid var(--border-color); padding-bottom: 24px; }
+        @media(min-width: 768px) { header { flex-direction: row; justify-content: space-between; align-items: center; } }
+        .header-title h1 { font-family: 'Montserrat', sans-serif; font-size: 2rem; font-weight: 700; background: linear-gradient(45deg, #ffffff, #8b8b9f); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .header-title p { color: var(--accent-cyan); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; letter-spacing: 3px; font-weight: 600; text-transform: uppercase; margin-top: 4px; }
+        .metrics-grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 30px; }
+        @media (min-width: 576px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 992px) { .metrics-grid { grid-template-columns: repeat(4, 1fr); } }
+        .metric-card { background: var(--bg-card); border-radius: 20px; padding: 25px 20px; position: relative; overflow: hidden; border: 1px solid var(--border-color); transition: var(--transition); }
+        .metric-card:hover { transform: translateY(-4px); background: var(--bg-card-hover); border-color: rgba(255,255,255,0.1); }
+        .metric-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+        .card-total::before { background: var(--accent-cyan); }
+        .card-total:hover { box-shadow: 0 10px 30px rgba(0, 242, 254, 0.1); }
+        .card-flower::before { background: var(--accent-pink); }
+        .card-flower:hover { box-shadow: 0 10px 30px rgba(244, 114, 182, 0.1); }
+        .card-studio::before { background: var(--accent-yellow); }
+        .card-studio:hover { box-shadow: 0 10px 30px rgba(255, 204, 0, 0.1); }
+        .card-skugga::before { background: var(--accent-orange); }
+        .card-skugga:hover { box-shadow: 0 10px 30px rgba(212, 140, 70, 0.1); }
+        .metric-card .card-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; }
+        .metric-card .count { font-family: 'Montserrat', sans-serif; font-size: 2.8rem; font-weight: 700; margin-top: 10px; line-height: 1; }
+        .analytics-section { display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 35px; }
+        @media(min-width: 768px) { .analytics-section { grid-template-columns: 2fr 3fr; } }
+        .panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 24px; padding: 25px; }
+        .panel-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; color: #e1e1e6; }
+        .share-item { margin-bottom: 18px; }
+        .share-info { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px; }
+        .progress-track { width: 100%; height: 8px; background: #1a1a2e; border-radius: 10px; overflow: hidden; }
+        .progress-bar { height: 100%; width: 0%; border-radius: 10px; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+        .table-responsive { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+        th { padding: 12px 16px; color: var(--text-muted); font-weight: 500; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border-color); }
+        td { padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.02); color: #d1d1d6; }
+        tr:last-child td { border-bottom: none; }
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; }
+        .badge-flower { background: rgba(244, 114, 182, 0.08); color: var(--accent-pink); border: 1px solid rgba(244, 114, 182, 0.2); }
+        .badge-studio { background: rgba(255, 204, 0, 0.08); color: var(--accent-yellow); border: 1px solid rgba(255, 204, 0, 0.2); }
+        .badge-skugga { background: rgba(212, 140, 70, 0.08); color: var(--accent-orange); border: 1px solid rgba(212, 140, 70, 0.2); }
+        .btn { padding: 12px 20px; border: none; border-radius: 12px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: var(--transition); display: inline-flex; align-items: center; gap: 8px; color: #fff; }
+        .btn-danger { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
+        .btn-danger:hover { background: #ef4444; color: #fff; }
+        .empty-log { text-align: center; color: var(--text-muted); padding: 30px 0; font-size: 0.88rem; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="header-title">
+                <h1>Command Center</h1>
+                <p>Live Click Analytics System (Real Database)</p>
+            </div>
+            <div>
+                <button class="btn btn-danger" onclick="clearAllAnalytics()">🗑️ Reset Database</button>
+            </div>
+        </header>
+
+        <div class="metrics-grid">
+            <div class="metric-card card-total">
+                <div class="card-label">⚡ TOTAL INTERACTIONS</div>
+                <div class="count" id="ui-total">0</div>
+            </div>
+            <div class="metric-card card-flower">
+                <div class="card-label">🌸 PAPER FLOWERS</div>
+                <div class="count" id="ui-flower">0</div>
+            </div>
+            <div class="metric-card card-studio">
+                <div class="card-label">📸 KS STUDIO</div>
+                <div class="count" id="ui-studio">0</div>
+            </div>
+            <div class="metric-card card-skugga">
+                <div class="card-label">🍫 SKUGGA ESTATE</div>
+                <div class="count" id="ui-skugga">0</div>
+            </div>
+        </div>
+
+        <div class="analytics-section">
+            <div class="panel">
+                <div class="panel-title">📈 Popularity Share</div>
+                <div class="share-item">
+                    <div class="share-info"><span>🌸 Paper Flowers</span><span id="pct-flower">0%</span></div>
+                    <div class="progress-track"><div class="progress-bar" id="bar-flower" style="background: var(--accent-pink)"></div></div>
+                </div>
+                <div class="share-item">
+                    <div class="share-info"><span>📸 KS Studio</span><span id="pct-studio">0%</span></div>
+                    <div class="progress-track"><div class="progress-bar" id="bar-studio" style="background: var(--accent-yellow)"></div></div>
+                </div>
+                <div class="share-item">
+                    <div class="share-info"><span>🍫 Skugga Estate</span><span id="pct-skugga">0%</span></div>
+                    <div class="progress-track"><div class="progress-bar" id="bar-skugga" style="background: var(--accent-orange)"></div></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">⏱️ Activity Stream Logs</div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">Index</th>
+                                <th>Target Button</th>
+                                <th style="text-align: right;">Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ui-log-rows">
+                            <tr><td colspan="3" class="empty-log">กำลังเชื่อมต่อฐานข้อมูล...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // คอนฟิกจริงจากโปรเจกต์ของคุณ
+        const firebaseConfig = {
+            apiKey: "AIzaSyA7i2asls_qnIk3tjIwNU44c8IjgJ51E24",
+            authDomain: "admin-business-hub.firebaseapp.com",
+            databaseURL: "https://admin-business-hub-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "admin-business-hub",
+            storageBucket: "admin-business-hub.firebasestorage.app",
+            messagingSenderId: "909527651285",
+            appId: "1:909527651285:web:32a1986f02791b4294e35c",
+            measurementId: "G-TYPNJV4HTQ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const metricsRef = ref(db, 'k4o_metrics');
+
+        function fetchMetaDetails(shop) {
+            switch(shop) {
+                case 'flower': return { label: '🌸 @paper.flo.wers', cls: 'badge-flower' };
+                case 'studio': return { label: '📸 @._ks.studio._', cls: 'badge-studio' };
+                case 'skugga': return { label: '🍫 @skugga.estate', cls: 'badge-skugga' };
+                default: return { label: shop, cls: '' };
+            }
+        }
+
+        // ฟังการอัปเดตจาก Firebase แบบ Realtime
+        onValue(metricsRef, (snapshot) => {
+            const data = snapshot.val() || { total: 0, flower: 0, studio: 0, skugga: 0, logs: [] };
+            
+            document.getElementById('ui-total').innerText = (data.total || 0).toLocaleString();
+            document.getElementById('ui-flower').innerText = (data.flower || 0).toLocaleString();
+            document.getElementById('ui-studio').innerText = (data.studio || 0).toLocaleString();
+            document.getElementById('ui-skugga').innerText = (data.skugga || 0).toLocaleString();
+
+            const totalSum = (data.flower || 0) + (data.studio || 0) + (data.skugga || 0);
+            const calcPct = (val) => totalSum > 0 ? Math.round((val / totalSum) * 100) : 0;
+
+            const pFlower = calcPct(data.flower || 0);
+            const pStudio = calcPct(data.studio || 0);
+            const pSkugga = calcPct(data.skugga || 0);
+
+            document.getElementById('pct-flower').innerText = `${pFlower}%`;
+            document.getElementById('pct-studio').innerText = `${pStudio}%`;
+            document.getElementById('pct-skugga').innerText = `${pSkugga}%`;
+
+            document.getElementById('bar-flower').style.width = `${pFlower}%`;
+            document.getElementById('bar-studio').style.width = `${pStudio}%`;
+            document.getElementById('bar-skugga').style.width = `${pSkugga}%`;
+
+            const logTableBody = document.getElementById('ui-log-rows');
+            logTableBody.innerHTML = '';
+
+            if(data.logs && data.logs.length > 0) {
+                data.logs.forEach((log, index) => {
+                    const meta = fetchMetaDetails(log.shop);
+                    logTableBody.innerHTML += `
+                        <tr>
+                            <td style="color: var(--text-muted); font-family: 'Montserrat', sans-serif;">#0${index + 1}</td>
+                            <td><span class="badge ${meta.cls}">${meta.label}</span></td>
+                            <td style="text-align: right; font-family: 'Montserrat', sans-serif; font-size:0.85rem; color: var(--text-muted);">${log.time}</td>
+                        </tr>`;
+                });
+            } else {
+                logTableBody.innerHTML = `<tr><td colspan="3" class="empty-log">ยังไม่มีประวัติกิจกรรมล่าสุด</td></tr>`;
+            }
+        });
+
+        // ฟังก์ชันล้างยอดบน Firebase
+        window.clearAllAnalytics = function() {
+            if (confirm('🔒 ยืนยันคำสั่งล้างฐานข้อมูลจริงบนคลาวด์ทั้งหมดให้เป็นศูนย์หรือไม่?')) {
+                set(metricsRef, { total: 0, flower: 0, studio: 0, skugga: 0, logs: [] });
+            }
+        }
+    </script>
+</body>
+</html>
